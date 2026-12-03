@@ -41,3 +41,5 @@ The entries are kept in memory, so the history is empty again after a restart.
 ## Use of AI
 
 - 2026-11-27: OpenCode (Big Pickle), used to plan the consecutive issues (order, branch names and PR steps) and to draft the guides in `docs/`. Checked by comparing the plan with the GitHub issues, and by reading the docs against `requirements.txt` and the existing files before committing.
+
+- 2026-12-03:to write the Dockerfile and for the Git and Docker steps. Checked by building the image and running the app on port 8080.
