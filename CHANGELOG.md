@@ -20,3 +20,4 @@ Example:
 - Reject invalid input and division by zero with a clear message (#4)
 - Replace the starter fields with a basic calculator (#3)
 - Start from the repository template
+- Add Dockerfile to run the app in a container on port 8080 (#28)
