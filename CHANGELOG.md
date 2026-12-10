@@ -8,6 +8,7 @@ Example:
 
 ## Unreleased
 
+- Add .dockerignore and publish the Docker image to Docker Hub (#34)
 - Fill in all required sections in README.md (#15)
 - Add a glossary of calculator and Git terms (#14)
 - Add a review workflow guide in docs/how-we-review.md (#13)
