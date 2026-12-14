@@ -1,4 +1,13 @@
 .git
-.venv
+.gitignore
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
 .env
-__pycache__
+.vscode/
+.idea/
+.pytest_cache/
+docs/find ~ /mnt/c/Users/wuadr -type d -name "team-14" 2>/dev/null

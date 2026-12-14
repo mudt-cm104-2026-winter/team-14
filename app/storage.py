@@ -8,48 +8,92 @@ this file can be replaced by one that keeps the entries somewhere else.
 As long as the function names stay the same, main.py does not change.
 """
 
-_entries = []
-_next_id = 1
+
+"""Store calculator history in PostgreSQL."""
+
+import os
+import psycopg
+from psycopg.types.json import Jsonb
+
+TABLE = """
+CREATE TABLE IF NOT EXISTS entries (
+    id SERIAL PRIMARY KEY,
+    data JSONB NOT NULL
+)
+"""
+
+
+def _connect():
+    """Connect to PostgreSQL and create the table."""
+    conn = psycopg.connect(
+        os.environ["DATABASE_URL"],
+        connect_timeout=3,
+        autocommit=True
+    )
+    conn.execute(TABLE)
+    return conn
+
+
+def _entry(row):
+    """Convert a database row into a dictionary."""
+    return {"id": row[0], **row[1]}
 
 
 def all_entries():
-    """Return a copy of all entries, oldest first."""
-    return list(_entries)
+    """Return all calculations, oldest first."""
+    with _connect() as conn:
+        rows = conn.execute(
+            "SELECT id, data FROM entries ORDER BY id"
+        ).fetchall()
+
+    return [_entry(row) for row in rows]
 
 
 def add_entry(a, operator, b, result):
-    """Store a new calculation and return it."""
-    global _next_id
-    entry = {
-        "id": _next_id,
+    """Save a new calculation."""
+    fields = {
         "a": a,
         "operator": operator,
         "b": b,
-        "result": result,
+        "result": result
     }
-    _entries.append(entry)
-    _next_id += 1
-    return entry
 
+    with _connect() as conn:
+        row = conn.execute(
+            "INSERT INTO entries (data) VALUES (%s) RETURNING id, data",
+            [Jsonb(fields)]
+        ).fetchone()
 
-def clear_entries():
-    """Remove every calculation from the history."""
-    _entries.clear()
+    return _entry(row)
 
 
 def delete_entry(entry_id):
-    """Remove one calculation by its id."""
-    global _entries
-    _entries = [entry for entry in _entries if entry["id"] != entry_id]
+    """Delete one calculation."""
+    with _connect() as conn:
+        cur = conn.execute(
+            "DELETE FROM entries WHERE id = %s",
+            [entry_id]
+        )
+    return cur.rowcount > 0
+
+
+def clear_entries():
+    """Remove every calculation."""
+    for entry in all_entries():
+        delete_entry(entry["id"])
 
 
 def stats():
-    """Return count and highest/lowest result, or None when history is empty."""
-    if not _entries:
+    """Return count, highest and lowest results."""
+    entries = all_entries()
+
+    if not entries:
         return None
-    results = [entry["result"] for entry in _entries]
+
+    results = [entry["result"] for entry in entries]
+
     return {
         "count": len(results),
         "highest": max(results),
-        "lowest": min(results),
+        "lowest": min(results)
     }
