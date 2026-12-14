@@ -21,3 +21,5 @@ Example:
 - Replace the starter fields with a basic calculator (#3)
 - Start from the repository template
 - Add Dockerfile to run the app in a container on port 8080 (#28)
+
+- Added PostgreSQL and Docker Compose with persistent history.
